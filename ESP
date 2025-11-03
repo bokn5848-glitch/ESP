@@ -1,0 +1,249 @@
+-- Player ESP GUI (Radar Removed, Optimized Frame)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BANANA_ESP"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,300,0,180) -- smaller frame
+frame.Position = UDim2.new(0.35,0,0.35,0)
+frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundColor3 = Color3.fromRGB(60,60,60)
+title.Text = "BANANA ESP👁"
+title.TextColor3 = Color3.new(1,1,1)
+title.Parent = frame
+
+-- Minimize & Close Buttons
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0,30,0,30)
+minimizeBtn.Position = UDim2.new(0,0,0,0)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(100,100,100)
+minimizeBtn.Text = "-"
+minimizeBtn.TextColor3 = Color3.new(1,1,1)
+minimizeBtn.Parent = frame
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0,30,0,30)
+closeBtn.Position = UDim2.new(1,-30,0,0)
+closeBtn.BackgroundColor3 = Color3.fromRGB(150,50,50)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.Parent = frame
+
+-- Confirmation
+local confirmFrame = Instance.new("Frame")
+confirmFrame.Size = UDim2.new(0,200,0,100)
+confirmFrame.Position = UDim2.new(0.5,-100,0.5,-50)
+confirmFrame.BackgroundColor3 = Color3.fromRGB(60,60,60)
+confirmFrame.Visible = false
+confirmFrame.Parent = screenGui
+
+local confirmLabel = Instance.new("TextLabel")
+confirmLabel.Size = UDim2.new(1,0,0.5,0)
+confirmLabel.Text = "bạn có chắc không?"
+confirmLabel.TextColor3 = Color3.new(1,1,1)
+confirmLabel.BackgroundTransparency = 1
+confirmLabel.Parent = confirmFrame
+
+local yesBtn = Instance.new("TextButton")
+yesBtn.Size = UDim2.new(0.5,-5,0.5,-10)
+yesBtn.Position = UDim2.new(0,0,0.5,10)
+yesBtn.Text = "chắc!"
+yesBtn.BackgroundColor3 = Color3.fromRGB(100,150,100)
+yesBtn.TextColor3 = Color3.new(1,1,1)
+yesBtn.Parent = confirmFrame
+
+local noBtn = Instance.new("TextButton")
+noBtn.Size = UDim2.new(0.5,-5,0.5,-10)
+noBtn.Position = UDim2.new(0.5,5,0.5,10)
+noBtn.Text = "không!"
+noBtn.BackgroundColor3 = Color3.fromRGB(150,100,100)
+noBtn.TextColor3 = Color3.new(1,1,1)
+noBtn.Parent = confirmFrame
+
+-- ESP toggle
+local espToggle = Instance.new("TextButton")
+espToggle.Size = UDim2.new(0.9,0,0,25)
+espToggle.Position = UDim2.new(0.05,0,0,50)
+espToggle.BackgroundColor3 = Color3.fromRGB(100,150,100)
+espToggle.TextColor3 = Color3.new(1,1,1)
+espToggle.Text = "ESP: OFF"
+espToggle.Parent = frame
+
+-- Line toggle
+local lineToggle = Instance.new("TextButton")
+lineToggle.Size = UDim2.new(0.9,0,0,25)
+lineToggle.Position = UDim2.new(0.05,0,0,80)
+lineToggle.BackgroundColor3 = Color3.fromRGB(100,150,150)
+lineToggle.TextColor3 = Color3.new(1,1,1)
+lineToggle.Text = "Line: OFF"
+lineToggle.Parent = frame
+
+-- Stud toggle
+local studToggle = Instance.new("TextButton")
+studToggle.Size = UDim2.new(0.9,0,0,25)
+studToggle.Position = UDim2.new(0.05,0,0,110)
+studToggle.BackgroundColor3 = Color3.fromRGB(150,150,100)
+studToggle.TextColor3 = Color3.new(1,1,1)
+studToggle.Text = "Studs: OFF"
+studToggle.Parent = frame
+
+local ESP_ON, LINE_ON, STUD_ON = false, false, false
+local highlightTable = {}
+
+-- Add ESP function
+local function addESP(plr)
+	if plr == player then return end
+	local char = plr.Character
+	if not char then return end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	local box = Instance.new("BoxHandleAdornment")
+	box.Adornee = hrp
+	box.AlwaysOnTop = true
+	box.ZIndex = 10
+	box.Size = Vector3.new(4,6,1)
+	box.Color3 = Color3.fromRGB(0,255,0)
+	box.Transparency = 0.5
+	box.Parent = hrp
+
+	local nameLabel = Instance.new("BillboardGui")
+	nameLabel.Adornee = hrp
+	nameLabel.Size = UDim2.new(0,100,0,50)
+	nameLabel.StudsOffset = Vector3.new(0,3,0)
+	nameLabel.AlwaysOnTop = true
+	nameLabel.Parent = hrp
+
+	local textLabel = Instance.new("TextLabel")
+	textLabel.Size = UDim2.new(1,0,1,0)
+	textLabel.BackgroundTransparency = 1
+	textLabel.TextColor3 = Color3.fromRGB(0,255,0)
+	textLabel.Text = plr.Name
+	textLabel.TextScaled = true
+	textLabel.Parent = nameLabel
+
+	local line = Instance.new("Beam")
+	local attach0 = Instance.new("Attachment")
+	local attach1 = Instance.new("Attachment")
+	if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+		attach0.Parent = player.Character.HumanoidRootPart
+	else return end
+	attach1.Parent = hrp
+	line.Attachment0 = attach0
+	line.Attachment1 = attach1
+	line.FaceCamera = true
+	line.Width0 = 0.1
+	line.Width1 = 0.1
+	line.Color = ColorSequence.new(Color3.fromRGB(255,0,0))
+	line.Enabled = LINE_ON
+	line.Parent = attach0
+
+	local studLabel = Instance.new("BillboardGui")
+	studLabel.Adornee = hrp
+	studLabel.Size = UDim2.new(0,100,0,20)
+	studLabel.StudsOffset = Vector3.new(0,5,0)
+	studLabel.AlwaysOnTop = true
+	studLabel.Enabled = STUD_ON
+	studLabel.Parent = hrp
+
+	local studText = Instance.new("TextLabel")
+	studText.Size = UDim2.new(1,0,1,0)
+	studText.BackgroundTransparency = 1
+	studText.TextColor3 = Color3.fromRGB(255,255,0)
+	studText.TextScaled = true
+	studText.Text = "0 studs"
+	studText.Parent = studLabel
+
+	highlightTable[plr] = {box=box, nameLabel=nameLabel, line=line, attach0=attach0, attach1=attach1, studLabel=studLabel, studText=studText}
+end
+
+-- Remove ESP
+local function removeESP(plr)
+	if highlightTable[plr] then
+		for _, obj in pairs(highlightTable[plr]) do
+			if obj then obj:Destroy() end
+		end
+		highlightTable[plr] = nil
+	end
+end
+
+-- Toggle buttons
+espToggle.MouseButton1Click:Connect(function()
+	ESP_ON = not ESP_ON
+	espToggle.Text = "ESP: "..(ESP_ON and "ON" or "OFF")
+	for _, plr in pairs(Players:GetPlayers()) do
+		if ESP_ON then addESP(plr) else removeESP(plr) end
+	end
+end)
+
+lineToggle.MouseButton1Click:Connect(function()
+	LINE_ON = not LINE_ON
+	lineToggle.Text = "Line: "..(LINE_ON and "ON" or "OFF")
+	for _, data in pairs(highlightTable) do
+		if data.line then data.line.Enabled = LINE_ON end
+	end
+end)
+
+studToggle.MouseButton1Click:Connect(function()
+	STUD_ON = not STUD_ON
+	studToggle.Text = "Studs: "..(STUD_ON and "ON" or "OFF")
+	for _, data in pairs(highlightTable) do
+		if data.studLabel then data.studLabel.Enabled = STUD_ON end
+	end
+end)
+
+-- Update distances
+RunService.RenderStepped:Connect(function()
+	local myPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
+	if not myPos then return end
+	for plr, data in pairs(highlightTable) do
+		if data.studText and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+			local dist = (myPos - plr.Character.HumanoidRootPart.Position).Magnitude
+			data.studText.Text = string.format("%.1f studs", dist)
+		end
+	end
+end)
+
+-- Auto-register new players
+Players.PlayerAdded:Connect(function(plr)
+	if ESP_ON then
+		plr.CharacterAdded:Connect(function() addESP(plr) end)
+		if plr.Character then addESP(plr) end
+	else
+		plr.CharacterAdded:Connect(function() if ESP_ON then addESP(plr) end end)
+	end
+end)
+Players.PlayerRemoving:Connect(removeESP)
+
+-- Minimize
+local minimized = false
+minimizeBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	for _,c in ipairs(frame:GetChildren()) do
+		if c ~= title and c ~= minimizeBtn and c ~= closeBtn then
+			c.Visible = not minimized
+		end
+	end
+	frame.Size = minimized and UDim2.new(0,300,0,30) or UDim2.new(0,300,0,180)
+end)
+
+-- Close
+closeBtn.MouseButton1Click:Connect(function()
+	confirmFrame.Visible = true
+end)
+yesBtn.MouseButton1Click:Connect(function() screenGui:Destroy() end)
+noBtn.MouseButton1Click:Connect(function() confirmFrame.Visible = false end)
